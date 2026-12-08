@@ -1,5 +1,360 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MoonlightJob</title>
-<meta http-equiv="refresh" content="0; url=support/"></head>
-<body><p><a href="support/">MoonlightJob support</a> · <a href="privacy/">Privacy policy</a></p></body></html>
+<!-- MoonlightJob's home page, published at https://moonlight-work.github.io/moonlightjob/.
+     The template for tools/site/build.py, which rewrites the list between the cities markers, adds
+     the App Store campaign parameters to the App Store links (ct=web-home, and pt once site.json has
+     the provider token) and the search engines' verification tags where the verification comment is.
+     Zero cookies, zero web fonts, zero analytics, zero network calls from the in-browser shift
+     calculator: the page stays fast on a phone on cellular.
+     Copy rules as the store listing's: no other app's, company's, league's or team's name, say that
+     Moonlight doesn't hire anyone, and no figure that isn't on a city page with its source. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoonlightJob: is that event shift worth it?</title>
+<meta name="description" content="A free iPhone app and shift-pay calculator for hourly workers: see what a shift leaves you per hour after the trip, gas, parking and unpaid travel time, or compare two offers side by side.">
+<link rel="canonical" href="https://moonlight-work.github.io/moonlightjob/">
+<meta name="apple-itunes-app" content="app-id=6816524173">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MoonlightJob">
+<meta property="og:title" content="MoonlightJob: is that event shift worth it?">
+<meta property="og:description" content="See what a shift at a game, concert or show would leave you per hour after the trip, gas, parking and your unpaid time.">
+<meta property="og:url" content="https://moonlight-work.github.io/moonlightjob/">
+<meta property="og:image" content="https://moonlight-work.github.io/moonlightjob/assets/app-icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"MoonlightJob","operatingSystem":"iOS 18.0 or later","applicationCategory":"BusinessApplication","url":"https://moonlight-work.github.io/moonlightjob/","downloadUrl":"https://apps.apple.com/us/app/moonlightjob/id6816524173","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root { color-scheme: light dark; --bg: #faf8f4; --card: #ffffff; --ink: #1c1b22; --ink2: #4a4855; --rule: #e3dfd6; --accent: #8a4b00; --good: #1a6b3c; --bad: #a62b2b; --track: rgba(28,27,34,0.14); }
+@media (prefers-color-scheme: dark) { :root { --bg: #14131a; --card: #1d1c26; --ink: #f1eee8; --ink2: #b9b5c2; --rule: #2e2c38; --accent: #f0b04a; --good: #4cd082; --bad: #f07474; --track: rgba(241,238,232,0.16); } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 44rem; margin: 0 auto; padding: 20px 16px 48px; overflow-wrap: anywhere; }
+header { display: flex; gap: 14px; align-items: center; margin: 0.5rem 0 0.25rem; }
+header img { border-radius: 22%; flex: none; }
+.brand { font-weight: 700; font-size: 1.15rem; margin: 0; }
+.brand span { display: block; font-weight: 400; font-size: 0.95rem; color: var(--ink2); }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 1.25rem 0 0.75rem; }
+h2 { font-size: 1.2rem; margin: 2rem 0 0.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1rem; margin: 0 0 0.5rem; color: var(--ink); }
+p, li { color: var(--ink2); }
+strong { color: var(--ink); }
+a { color: var(--accent); }
+.lead { font-size: 1.1rem; }
+.cta { display: inline-block; margin: 0.5rem 0; }
+.cta img { display: block; height: 52px; width: auto; }
+.small { font-size: 0.9rem; }
+ul { padding-left: 1.2rem; }
+li { margin: 0.45rem 0; }
+ul.cities { list-style: none; padding: 0; columns: 2 12rem; column-gap: 1.5rem; }
+ul.cities li { margin: 0 0 0.45rem; break-inside: avoid; }
+.screens { display: flex; gap: 12px; overflow-x: auto; margin: 1.25rem -16px 0; padding: 0 16px 8px; scroll-snap-type: x mandatory; }
+.screens img { flex: none; width: 46%; max-width: 200px; height: auto; border-radius: 14px; border: 1px solid var(--rule); scroll-snap-align: start; }
+.calc-card { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 18px; margin: 1.25rem 0; }
+.calc-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.calc-tab { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--rule); background: transparent; color: var(--ink2); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.calc-tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.calc-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--ink2); font-weight: 600; }
+.calc-field input, .calc-field select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); font: inherit; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.calc-result { border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 12px; }
+.verdict { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; border: 1px solid currentColor; margin-bottom: 6px; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.verdict.neutral { color: var(--accent); }
+.hero-num { font-size: 1.9rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.keep-bar { display: flex; gap: 2px; height: 12px; margin: 10px 0 6px; }
+.keep-bar .kept { background: var(--ink); border-radius: 3px; min-width: 2px; }
+.keep-bar .cost { background: var(--track); border-radius: 3px; flex: 1; }
+.calc-meta { font-size: 0.9rem; color: var(--ink2); margin: 4px 0; font-variant-numeric: tabular-nums; }
+.compare-banner { background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-weight: 600; color: var(--ink); }
+.offer-box { border: 1px solid var(--rule); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+.hidden { display: none; }
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--ink2); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="assets/app-icon-512.png" width="64" height="64" alt="">
+  <p class="brand">MoonlightJob <span>Free for iPhone</span></p>
+</header>
+
+<h1>Is that event shift worth more than the shift you already have?</h1>
+<p class="lead">MoonlightJob finds the games, concerts and shows near you this week, and for each one works
+out what the work would leave you per hour after the trip there and back, gas, car upkeep, fares and parking.
+Then it sets that beside your regular shift, a day off, or what you usually make.</p>
+<a class="cta" href="https://apps.apple.com/us/app/moonlightjob/id6816524173?ct=web-home&amp;mt=8"><img src="assets/badge-appstore.png" width="156" height="52" alt="Download on the App Store"></a>
+<p class="small">iPhone, iOS 18 or later. The 50 states and DC. For adults 18 and over.</p>
+
+<section class="calc-card" id="calculator" aria-labelledby="calc-heading">
+  <h2 id="calc-heading" style="margin-top:0;padding-top:0;border:0;">Check a shift right here</h2>
+  <p class="small" style="margin-top:0;">Enter a shift offer — or compare two side by side — to see what you really keep per hour once travel, gas, upkeep, parking and unpaid time come off. Runs only in your browser.</p>
+
+  <div class="calc-tabs" role="group" aria-label="Calculator mode">
+    <button type="button" class="calc-tab" id="tab-single" aria-pressed="true">Check one shift</button>
+    <button type="button" class="calc-tab" id="tab-compare" aria-pressed="false">Compare two offers</button>
+  </div>
+
+  <div class="calc-grid">
+    <label class="calc-field">Your usual pay ($/hr)
+      <input type="number" id="baseline" min="0" max="500" step="0.5" value="18">
+    </label>
+    <label class="calc-field">Getting there
+      <select id="mode">
+        <option value="drive">Drive</option>
+        <option value="transit">Transit</option>
+      </select>
+    </label>
+    <label class="calc-field drive-only">Gas ($/gal, edit yours)
+      <input type="number" id="gas" min="0" max="15" step="0.05" value="3.25">
+    </label>
+    <label class="calc-field transit-only hidden">Transit fare each way ($)
+      <input type="number" id="fare" min="0" max="50" step="0.25" value="2.5">
+    </label>
+  </div>
+
+  <div id="compare-summary" class="compare-banner hidden" aria-live="polite"></div>
+
+  <div class="offer-box" id="box-a">
+    <h3 id="heading-a">Shift offer</h3>
+    <div class="calc-grid">
+      <label class="calc-field">Offered pay ($/hr, blank if unstated)
+        <input type="number" id="a-rate" min="0" max="500" step="0.5" value="22">
+      </label>
+      <label class="calc-field">Paid hours
+        <input type="number" id="a-hours" min="0.5" max="24" step="0.5" value="5">
+      </label>
+      <label class="calc-field">One-way trip (min)
+        <input type="number" id="a-mins" min="0" max="180" step="1" value="25">
+      </label>
+      <label class="calc-field drive-only">One-way miles
+        <input type="number" id="a-miles" min="0" max="150" step="0.5" value="10">
+      </label>
+      <label class="calc-field drive-only">Parking ($)
+        <input type="number" id="a-park" min="0" max="200" step="1" value="15">
+      </label>
+      <label class="calc-field">Unpaid check-in / wait (min)
+        <input type="number" id="a-wait" min="0" max="180" step="5" value="20">
+      </label>
+    </div>
+    <div class="calc-result" id="out-a" aria-live="polite"></div>
+  </div>
+
+  <div class="offer-box hidden" id="box-b">
+    <h3>Offer B</h3>
+    <div class="calc-grid">
+      <label class="calc-field">Offered pay ($/hr, blank if unstated)
+        <input type="number" id="b-rate" min="0" max="500" step="0.5" value="20">
+      </label>
+      <label class="calc-field">Paid hours
+        <input type="number" id="b-hours" min="0.5" max="24" step="0.5" value="5">
+      </label>
+      <label class="calc-field">One-way trip (min)
+        <input type="number" id="b-mins" min="0" max="180" step="1" value="10">
+      </label>
+      <label class="calc-field drive-only">One-way miles
+        <input type="number" id="b-miles" min="0" max="150" step="0.5" value="3">
+      </label>
+      <label class="calc-field drive-only">Parking ($)
+        <input type="number" id="b-park" min="0" max="200" step="1" value="0">
+      </label>
+      <label class="calc-field">Unpaid check-in / wait (min)
+        <input type="number" id="b-wait" min="0" max="180" step="5" value="15">
+      </label>
+    </div>
+    <div class="calc-result" id="out-b" aria-live="polite"></div>
+  </div>
+
+  <p class="small" style="margin-bottom:0;">Driving defaults use 23.4 mpg (U.S. BTS average) and 11.7¢/mile for upkeep &amp; tires (AAA). Before tax. The iPhone app adds live Apple Maps routes, EIA weekly gas prices, 2027 local minimum wages and nearby games &amp; concerts.</p>
+</section>
+
+
+
+<h2>What it shows you</h2>
+<ul>
+  <li><strong>Event work near you:</strong> ushers, concessions, security, setup and cleanup, and parking, at
+    typical pay for your area; and driving riders home after the game, where it shows the rate the drive
+    would need to clear, since nobody publishes what drivers make.</li>
+  <li><strong>What it leaves you per hour,</strong> once the unpaid trip, waiting, gas, wear on your car,
+    fares and the parking you enter come off.</li>
+  <li><strong>Compare two offers side by side:</strong> check a higher-paying far shift against a closer shift before you say yes.</li>
+  <li><strong>Your week:</strong> your regular shifts beside the events, so you can see what fits and what clashes.</li>
+  <li><strong>The bar to beat:</strong> when nobody publishes the pay, it doesn't guess. It shows the hourly
+    rate the work would need to clear to be worth it.</li>
+</ul>
+
+<h2>Numbers you can trace</h2>
+<ul>
+  <li>Typical pay comes from the U.S. Bureau of Labor Statistics wage survey for your metro area or state,
+    or the local minimum wage where that is higher, read on the day of the event. It's marked as an estimate,
+    not an offer.</li>
+  <li>Travel times come from real routes. Gas is the U.S. Energy Information Administration's weekly
+    average for your area, unless you type your own price.</li>
+  <li>Log what you actually made after a night, and next time the app uses your own numbers.</li>
+</ul>
+
+<h2>What it doesn't do</h2>
+<ul>
+  <li>It doesn't post jobs or hire anyone. The venue or employer decides who works.</li>
+  <li>No account, no ads, no tracking. Your shifts and what you made stay on your phone. Location is
+    optional: you can type a US city or ZIP instead.</li>
+</ul>
+
+<h2>Run events? Post them, free</h2>
+<p>Bars, venues, markets and teams can post the events they run, and say when they need staff and what they
+pay. Workers nearby see the post as yours, with your rate. We check every new organizer before their posts
+go public. Open the app and choose "I run events or need staff" ("I run events" before version 1.1); the <a href="support/">support page</a> has the posting rules.</p>
+
+<h2 id="cities">Typical event-work pay, by city</h2>
+<p>Each city guide shows typical event-work pay, the local minimum wage, and costs to consider before accepting a shift. These are estimates, not job offers. Event listings are available in the app.</p>
+<!-- cities:start -->
+<ul class="cities">
+  <li><a href="new-york/">Event-work pay in New York City</a></li>
+  <li><a href="los-angeles/">Event-work pay in Los Angeles</a></li>
+  <li><a href="chicago/">Event-work pay in Chicago</a></li>
+  <li><a href="houston/">Event-work pay in Houston</a></li>
+  <li><a href="phoenix/">Event-work pay in Phoenix</a></li>
+  <li><a href="philadelphia/">Event-work pay in Philadelphia</a></li>
+  <li><a href="san-antonio/">Event-work pay in San Antonio</a></li>
+  <li><a href="san-diego/">Event-work pay in San Diego</a></li>
+  <li><a href="dallas/">Event-work pay in Dallas</a></li>
+  <li><a href="austin/">Event-work pay in Austin</a></li>
+  <li><a href="san-francisco/">Event-work pay in San Francisco</a></li>
+  <li><a href="seattle/">Event-work pay in Seattle</a></li>
+  <li><a href="denver/">Event-work pay in Denver</a></li>
+  <li><a href="washington-dc/">Event-work pay in Washington, DC</a></li>
+  <li><a href="nashville/">Event-work pay in Nashville</a></li>
+  <li><a href="boston/">Event-work pay in Boston</a></li>
+  <li><a href="las-vegas/">Event-work pay in Las Vegas</a></li>
+  <li><a href="detroit/">Event-work pay in Detroit</a></li>
+  <li><a href="charlotte/">Event-work pay in Charlotte</a></li>
+  <li><a href="atlanta/">Event-work pay in Atlanta</a></li>
+  <li><a href="miami/">Event-work pay in Miami</a></li>
+  <li><a href="minneapolis/">Event-work pay in Minneapolis</a></li>
+  <li><a href="orlando/">Event-work pay in Orlando</a></li>
+  <li><a href="st-louis/">Event-work pay in St. Louis</a></li>
+  <li><a href="kansas-city/">Event-work pay in Kansas City</a></li>
+</ul>
+<!-- cities:end -->
+
+<a class="cta" href="https://apps.apple.com/us/app/moonlightjob/id6816524173?ct=web-home&amp;mt=8"><img src="assets/badge-appstore.png" width="156" height="52" alt="Download on the App Store"></a>
+
+<footer>
+<p>This website sets no cookies and has no analytics. The shift calculator runs only in your browser and sends nothing anywhere. GitHub Pages, which hosts this site, logs visitors' IP addresses for security.</p>
+<p><a href="support/">Support</a> · <a href="privacy/">Privacy policy</a> (the app's) · © 2026 Himanshu Sanjay Joshi</p>
+<p>Apple, the Apple logo and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries.
+App Store is a service mark of Apple Inc.</p>
+</footer>
+</main>
+<script>
+(function(){
+  var MPG = 23.4, WEAR = 0.117;
+  var compareMode = false;
+  var $ = function(id){ return document.getElementById(id); };
+  var num = function(id){ var v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : 0; };
+  var usd = function(x){ return (x < 0 ? "\u2212$" : "$") + Math.abs(x).toFixed(2); };
+  var hrs = function(h){ return (Math.round(h * 10) / 10).toFixed(1).replace(/\.0$/, "") + " hr"; };
+
+  function evalShift(prefix){
+    var rawRate = $(prefix + "-rate").value.trim();
+    var rate = rawRate === "" ? null : parseFloat(rawRate);
+    if (rate !== null && (!isFinite(rate) || rate < 0)) rate = null;
+    var paid = Math.max(0.5, num(prefix + "-hours"));
+    var mins = num(prefix + "-mins");
+    var wait = num(prefix + "-wait");
+    var unpaid = (mins * 2 + wait) / 60;
+    var total = paid + unpaid;
+    var driving = $("mode").value === "drive";
+    var costs = 0, costNote = "";
+    if (driving) {
+      var rtMiles = num(prefix + "-miles") * 2;
+      var fuel = (rtMiles / MPG) * num("gas");
+      var wear = rtMiles * WEAR;
+      var park = num(prefix + "-park");
+      costs = fuel + wear + park;
+      costNote = "Gas " + usd(fuel) + " + upkeep " + usd(wear) + (park > 0 ? " + parking " + usd(park) : "");
+    } else {
+      var fare = num("fare") * 2;
+      costs = fare;
+      costNote = "Round-trip transit fare " + usd(fare);
+    }
+    var base = num("baseline");
+    var barToBeat = (base * total + costs) / paid;
+    if (rate === null) {
+      return { known: false, paid: paid, unpaid: unpaid, total: total, costs: costs, costNote: costNote, barToBeat: barToBeat };
+    }
+    var gross = rate * paid;
+    var net = gross - costs;
+    var eff = net / total;
+    var keep = gross > 0 ? Math.max(0, Math.min(1, net / gross)) : 0;
+    return { known: true, rate: rate, paid: paid, unpaid: unpaid, total: total, gross: gross, costs: costs, costNote: costNote, net: net, eff: eff, keep: keep, beats: eff >= base, base: base };
+  }
+
+  function renderOne(el, r){
+    if (!r.known) {
+      el.innerHTML =
+        '<span class="verdict neutral">Only if it pays ' + usd(r.barToBeat) + '/hr+</span>' +
+        '<div class="hero-num">' + usd(r.barToBeat) + '/hr</div>' +
+        '<p class="calc-meta">Minimum offered pay needed to beat your baseline after ' + usd(r.costs) + ' in trip costs and ' + hrs(r.unpaid) + ' unpaid time.</p>' +
+        '<p class="calc-meta">' + r.costNote + ' &middot; ' + hrs(r.total) + ' total (' + hrs(r.paid) + ' paid + ' + hrs(r.unpaid) + ' unpaid)</p>';
+      return;
+    }
+    var cls = r.beats ? "good" : "bad";
+    var label = r.beats ? "Worth it" : "Not worth it";
+    var pct = Math.round(r.keep * 100);
+    el.innerHTML =
+      '<span class="verdict ' + cls + '">' + label + '</span>' +
+      '<div class="hero-num">' + usd(r.eff) + '/hr <span class="small" style="font-weight:500;color:var(--ink2);">kept after costs</span></div>' +
+      '<div class="keep-bar" role="img" aria-label="You keep ' + pct + ' percent of gross pay"><div class="kept" style="width:' + pct + '%;"></div><div class="cost"></div></div>' +
+      '<p class="calc-meta"><strong>You keep ' + usd(r.net) + '</strong> (' + usd(r.gross) + ' gross &minus; ' + usd(r.costs) + ' costs) across <strong>' + hrs(r.total) + '</strong> (' + hrs(r.paid) + ' paid + ' + hrs(r.unpaid) + ' unpaid)</p>' +
+      '<p class="calc-meta">' + r.costNote + '</p>';
+  }
+
+  function update(){
+    var driving = $("mode").value === "drive";
+    document.querySelectorAll(".drive-only").forEach(function(n){ n.classList.toggle("hidden", !driving); });
+    document.querySelectorAll(".transit-only").forEach(function(n){ n.classList.toggle("hidden", driving); });
+    $("box-b").classList.toggle("hidden", !compareMode);
+    $("heading-a").textContent = compareMode ? "Offer A" : "Shift offer";
+    $("tab-single").setAttribute("aria-pressed", String(!compareMode));
+    $("tab-compare").setAttribute("aria-pressed", String(compareMode));
+    var a = evalShift("a");
+    renderOne($("out-a"), a);
+    var banner = $("compare-summary");
+    if (compareMode) {
+      var b = evalShift("b");
+      renderOne($("out-b"), b);
+      if (a.known && b.known) {
+        var effDiff = a.eff - b.eff, netDiff = a.net - b.net;
+        if (Math.abs(effDiff) < 0.25 && Math.abs(netDiff) < 0.5) {
+          banner.textContent = "Side by side: Both offers leave about the same after counted costs.";
+        } else {
+          var aWins = Math.abs(effDiff) >= 0.25 ? effDiff > 0 : netDiff > 0;
+          var who = aWins ? "Offer A" : "Offer B";
+          var wh = aWins ? effDiff : -effDiff, wn = aWins ? netDiff : -netDiff;
+          var netTxt = Math.abs(wn) < 0.5 ? "roughly the same total" : (wn > 0 ? usd(wn) + " more total" : usd(Math.abs(wn)) + " less total (shorter time)");
+          banner.textContent = "Side by side: " + who + " clears +" + usd(Math.abs(wh)) + "/hr more after costs (" + netTxt + ").";
+        }
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  $("tab-single").addEventListener("click", function(){ compareMode = false; update(); });
+  $("tab-compare").addEventListener("click", function(){ compareMode = true; update(); });
+  document.querySelectorAll("#calculator input, #calculator select").forEach(function(el){
+    el.addEventListener("input", update);
+    el.addEventListener("change", update);
+  });
+  update();
+})();
+</script>
+</body>
+</html>
